@@ -3,26 +3,27 @@
 </template>
 
 <script>
-  const Timer = require('timer-machine');
-
   export default {
     props: ['stopped'],
 
-    mounted: function() {
-      setInterval(() => {
-        this.secondsPassed = (this.timer.time() / 1000);
-      }, 200);
-    },
-
     data: () => ({
-      timer: new Timer(),
-      secondsPassed: 0
+      startedAt: null,
+      elapsedMs: 0,
+      secondsPassed: 0,
+      intervalId: null
     }),
 
+    beforeUnmount() {
+      clearInterval(this.intervalId);
+    },
+
     methods: {
-      reset: function() {
+      reset() {
+        this.elapsedMs = 0;
         this.secondsPassed = 0;
-        this.timer = new Timer();
+        if (this.startedAt !== null) {
+          this.startedAt = performance.now();
+        }
       }
     },
 
@@ -38,9 +39,24 @@
       }
     },
 
-    watch : {
-      stopped : function (stopped) {
-        this.timer[stopped ? 'stop' : 'start']();
+    watch: {
+      stopped: {
+        immediate: true,
+        handler(stopped) {
+          if (stopped === false) {
+            this.startedAt = performance.now();
+            this.intervalId = setInterval(() => {
+              this.secondsPassed = (this.elapsedMs + (performance.now() - this.startedAt)) / 1000;
+            }, 200);
+          }
+          else if (this.startedAt !== null) {
+            clearInterval(this.intervalId);
+            this.intervalId = null;
+            this.elapsedMs += performance.now() - this.startedAt;
+            this.startedAt = null;
+            this.secondsPassed = this.elapsedMs / 1000;
+          }
+        }
       }
     }
   }
