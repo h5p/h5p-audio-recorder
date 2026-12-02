@@ -59,9 +59,6 @@ module.exports = (env, argv) => {
     plugins: [
       // make sure to include the plugin for the magic
       new VueLoaderPlugin(),
-      new webpack.DefinePlugin({
-        'process.env': JSON.stringify(process.env)
-      }),
     ]
   };
 };
